@@ -28,6 +28,8 @@ def main() -> int:
         assert settings["agentAliasPort"] == int(env["AGENT_ADVERTISED_PORT"])
         assert settings["aliasPort"] == int(env["ADMIN_ADVERTISED_PORT"])
         assert settings["cert"] == env["MESHCENTRAL_HOSTNAME"]
+        assert settings["cert"] in domain["allowedOrigin"]
+        assert domain["allowedOrigin"]
         assert domain["passwordRequirements"]["force2factor"] is True
         assert settings["autoBackup"]["zipPassword"] == env["MESHCENTRAL_BACKUP_PASSWORD"]
         for key in ("AGENT_BIND", "ADMIN_BIND", "HTTP_BIND"):

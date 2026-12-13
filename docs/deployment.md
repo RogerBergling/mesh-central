@@ -54,6 +54,14 @@ For direct LAN administration without a reverse proxy, set `ADMIN_BIND` to the s
 
 Using `web.bergling.internal` requires a separate internal DNS/certificate/proxy configuration. It is not silently substituted for the configured public certificate name.
 
+Every admin hostname passed through a reverse proxy must also be listed in:
+
+```env
+MESHCENTRAL_ALLOWED_ORIGINS=mesh-central.bergling.net,web.bergling.internal,localhost,127.0.0.1
+```
+
+These are origin hostnames only—no scheme, port, or path. The proxy must preserve the external `Host` and `Origin` headers and forward WebSocket upgrades. An unlisted hostname produces `Invalid origin in HTTP request` after login.
+
 ## 3. Start and bootstrap
 
 ```sh

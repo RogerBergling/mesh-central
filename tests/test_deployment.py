@@ -15,6 +15,7 @@ CONFIGURE = ROOT / "scripts" / "configure.py"
 VALID_ENV = """\
 MESHCENTRAL_IMAGE=ghcr.io/rogerbergling/mesh-central:1.3.2
 MESHCENTRAL_HOSTNAME=mesh-central.bergling.net
+MESHCENTRAL_ALLOWED_ORIGINS=mesh-central.bergling.net,web.bergling.internal,localhost,127.0.0.1
 LETSENCRYPT_EMAIL=support@bergling.net
 LETSENCRYPT_PRODUCTION=false
 MESHCENTRAL_NEW_ACCOUNTS=true
@@ -59,6 +60,10 @@ class ConfigurationTests(unittest.TestCase):
         self.assertTrue(settings["WANonly"])
         self.assertFalse(settings["selfUpdate"])
         self.assertEqual(settings["mpsPort"], 0)
+        self.assertEqual(
+            config["domains"][""]["allowedOrigin"],
+            ["mesh-central.bergling.net", "web.bergling.internal", "localhost", "127.0.0.1"],
+        )
         self.assertTrue(config["domains"][""]["passwordRequirements"]["force2factor"])
         self.assertFalse(config["letsencrypt"]["production"])
         self.assertNotIn("customFiles", config["domains"][""])
@@ -79,6 +84,16 @@ class ConfigurationTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIsNone(config)
 
+    def test_rejects_url_as_allowed_origin(self) -> None:
+        result, config = self.generate(
+            VALID_ENV.replace(
+                "MESHCENTRAL_ALLOWED_ORIGINS=mesh-central.bergling.net,web.bergling.internal,localhost,127.0.0.1",
+                "MESHCENTRAL_ALLOWED_ORIGINS=https://web.bergling.internal:8031",
+            )
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIsNone(config)
+
     def test_generated_secret_is_ignored(self) -> None:
         ignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
         self.assertIn("deploy/meshcentral/config.json", ignore)
@@ -89,6 +104,7 @@ class ConfigurationTests(unittest.TestCase):
         self.assertIn("ADMIN_BIND=127.0.0.1", example)
         self.assertIn("HTTP_BIND=127.0.0.1", example)
         self.assertIn("MESHCENTRAL_IMAGE=ghcr.io/rogerbergling/mesh-central:1.3.2", example)
+        self.assertIn("web.bergling.internal", example)
         compose = (ROOT / "compose.yaml").read_text(encoding="utf-8")
         self.assertIn("${ADMIN_BIND:-127.0.0.1}", compose)
         self.assertIn("${MESHCENTRAL_IMAGE:-ghcr.io/rogerbergling/mesh-central:1.3.2}", compose)
@@ -115,6 +131,8 @@ class ConfigurationTests(unittest.TestCase):
         self.assertIn("How HTTPS on port 443 works", readme)
         self.assertIn("MeshCentral", readme)
         self.assertIn("mesh-central.bergling.net", readme)
+        self.assertIn("MESHCENTRAL_ALLOWED_ORIGINS", readme)
+        self.assertIn("Invalid origin in HTTP request", readme)
 
     def test_no_stale_c2_project_identifiers(self) -> None:
         stale = ("c2.bergling.net", "ghcr.io/rogerbergling/meshcentral", "meshcentral-support")

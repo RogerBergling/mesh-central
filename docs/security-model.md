@@ -7,6 +7,7 @@ This repository is a deployment baseline, not a completed security assessment. R
 - Only the agent-only listener is intended for public proxying.
 - The administration listener must remain on loopback, a trusted LAN address, or behind a VPN/private reverse proxy.
 - A private DNS name is not access control. Enforce restrictions with host bindings, firewall rules, and proxy ACLs.
+- Keep `MESHCENTRAL_ALLOWED_ORIGINS` as an explicit hostname allowlist. Do not use wildcard origin acceptance to work around reverse-proxy configuration errors.
 - Do not publish Intel AMT/MPS ports unless that feature is deliberately configured. The generated configuration disables MPS.
 
 ## Accounts and authorization

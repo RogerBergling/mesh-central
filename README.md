@@ -47,6 +47,30 @@ The public agent-only listener does not serve the normal MeshCentral login page.
 
 Do not port-forward `8443` from the internet. `web.bergling.internal` can be added with a separately reviewed internal DNS/TLS proxy.
 
+### Multiple admin hostnames
+
+MeshCentral checks the browser `Origin` header when opening its WebSocket. A reverse-proxied admin URL such as `https://web.bergling.internal:8031/` must be listed in `MESHCENTRAL_ALLOWED_ORIGINS`:
+
+```env
+MESHCENTRAL_ALLOWED_ORIGINS=mesh-central.bergling.net,web.bergling.internal,localhost,127.0.0.1
+```
+
+Rules:
+
+- Use hostnames, not URLs.
+- Do not include a scheme, port, or path.
+- Port `8031` does not need to be listed; MeshCentral compares only the origin hostname.
+- Use an explicit list. Do not set `allowedOrigin` to `true` or use a wildcard.
+
+The proxy for `web.bergling.internal:8031` must forward the original `Host` and `Origin` headers, WebSocket upgrade headers, and the usual `X-Forwarded-*` headers to the private admin backend. Then regenerate and recreate:
+
+```sh
+python3 scripts/configure.py
+docker compose up -d --force-recreate
+```
+
+Without an `allowedOrigin` entry, MeshCentral accepts the page but closes the control WebSocket with `Invalid origin in HTTP request`.
+
 ### Remote sessions
 
 The administrator signs in to MeshCentral through the private listener. MeshCentral authenticates the administrator, applies device-group permissions, and relays the authorized terminal or desktop session to the already-connected agent. The admin browser does not connect directly to the customer's machine.

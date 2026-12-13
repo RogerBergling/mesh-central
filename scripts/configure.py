@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import ipaddress
 import json
 import re
 import sys
@@ -46,6 +47,32 @@ def boolean(values: dict[str, str], key: str) -> bool:
     if value not in {"true", "false"}:
         raise ValueError(f"{key} must be true or false")
     return value == "true"
+
+
+def allowed_origins(values: dict[str, str]) -> list[str]:
+    hostname = values["MESHCENTRAL_HOSTNAME"]
+    raw = values.get("MESHCENTRAL_ALLOWED_ORIGINS", f"{hostname},localhost,127.0.0.1")
+    origins: list[str] = []
+    for item in raw.split(","):
+        origin = item.strip().lower()
+        if not origin:
+            continue
+        valid = origin == "localhost" or HOSTNAME_RE.fullmatch(origin) is not None
+        if not valid:
+            try:
+                valid = ipaddress.ip_address(origin).version == 4
+            except ValueError:
+                valid = False
+        if not valid:
+            raise ValueError(
+                "MESHCENTRAL_ALLOWED_ORIGINS entries must be hostnames or IPv4 "
+                f"addresses without schemes, ports, or paths: {item!r}"
+            )
+        if origin not in origins:
+            origins.append(origin)
+    if not origins:
+        raise ValueError("MESHCENTRAL_ALLOWED_ORIGINS must contain at least one hostname")
+    return origins
 
 
 def port(values: dict[str, str], key: str) -> int:
@@ -108,6 +135,7 @@ def build_config(values: dict[str, str]) -> dict:
             "": {
                 "title": "Mesh Central Remote Support",
                 "title2": "Self-hosted MeshCentral",
+                "allowedOrigin": allowed_origins(values),
                 "newAccounts": boolean(values, "MESHCENTRAL_NEW_ACCOUNTS"),
                 "passwordRequirements": {
                     "min": 14,
