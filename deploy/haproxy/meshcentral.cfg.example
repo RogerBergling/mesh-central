@@ -1,0 +1,31 @@
+# Reference fragments only — merge deliberately into the existing HAProxy configuration.
+# This is not a complete HAProxy configuration and must not replace your live file.
+#
+# Requirements:
+# - The public :443 frontend must be TCP mode and inspect TLS ClientHello/SNI.
+# - MeshCentral terminates agent TLS itself; do not terminate agent TLS at HAProxy.
+# - Keep all existing SSH, HTTPS, default, and fallback rules.
+# - If HAProxy runs in a container, replace 127.0.0.1 with a reachable service address.
+
+# In the existing TCP frontend that receives public TLS on :443:
+#   acl meshcentral_agent_sni req.ssl_sni -i c2.bergling.net
+#   use_backend meshcentral_agents if meshcentral_agent_sni
+
+backend meshcentral_agents
+    mode tcp
+    option tcp-check
+    server meshcentral 127.0.0.1:9443 check
+
+# Optional HTTP-01 challenge fragment for MeshCentral's Let's Encrypt handling.
+# Merge these two ACLs and the use_backend rule into the existing HTTP :80 frontend:
+#   acl meshcentral_host hdr(host) -i c2.bergling.net
+#   acl meshcentral_acme path_beg /.well-known/acme-challenge/
+#   use_backend meshcentral_acme if meshcentral_host meshcentral_acme
+
+backend meshcentral_acme
+    mode http
+    option httpchk GET / HTTP/1.0
+    server meshcentral 127.0.0.1:8080 check
+
+# There is deliberately no public admin backend.
+# Admin access uses the private :8443 listener or a separately reviewed internal proxy.

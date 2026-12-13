@@ -1,0 +1,30 @@
+name: Validate deployment
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run validation tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Generate test configuration
+        run: |
+          cp .env.example .env
+          sed -i 's/admin@example.com/support@bergling.net/' .env
+          sed -i 's/REPLACE_WITH_AT_LEAST_32_RANDOM_CHARACTERS/0123456789abcdef0123456789abcdef/' .env
+          python3 scripts/configure.py
+          python3 scripts/validate_deployment.py
+      - name: Validate Compose model
+        run: docker compose --env-file .env config --quiet

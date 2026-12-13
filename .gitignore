@@ -83,3 +83,6 @@ target/
 *.sqlite
 *.sqlite3
 *.db
+
+# Generated deployment configuration contains the backup password
+deploy/meshcentral/config.json
