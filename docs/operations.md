@@ -44,6 +44,6 @@ Do not point test agents at a restored production server unintentionally.
 
 ## GHCR mirror
 
-Compose expects `ghcr.io/rogerbergling/meshcentral:1.3.2`. Run the manually triggered **Mirror MeshCentral image** GitHub Actions workflow with version `1.3.2` to copy the official multi-architecture image into that namespace. The workflow uses its `GITHUB_TOKEN` with `packages: write`; no registry password is stored in this repository.
+Compose expects `ghcr.io/rogerbergling/meshcentral:1.3.2`. The official multi-architecture image is mirrored and anonymously pullable from that namespace, with digest `sha256:a2eb6d93a415dac0d1e69f1d6f20dd4ace46b99de75d584559ed9cf223d51113`.
 
-The target package was not found during the latest anonymous registry check. The workflow has not run from this environment, so the target must be published before Compose can pull it. As a temporary explicit override only, set `MESHCENTRAL_IMAGE=ghcr.io/ylianst/meshcentral:1.3.2` to use the upstream image directly.
+To update, run the manually triggered **Mirror MeshCentral image** workflow with the new release version, verify the digest, update `MESHCENTRAL_IMAGE`, and redeploy. The workflow uses its `GITHUB_TOKEN` with `packages: write`; no registry password is stored in this repository.

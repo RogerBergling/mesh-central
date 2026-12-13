@@ -11,7 +11,7 @@ Deployment configuration for a self-hosted [MeshCentral](https://github.com/Ylia
 - Required MFA, password policy, login throttling, and enrollment rate limiting
 - Automatic encrypted backups and persistent volumes
 - HAProxy SNI reference fragments for sharing one public IP address
-- GHCR image-mirroring workflow
+- Mirrored, anonymously pullable GHCR image
 - Deployment, security, backup, recovery, and Linux-enrollment documentation
 
 ## How HTTPS on port 443 works
@@ -96,7 +96,12 @@ Compose expects:
 ghcr.io/rogerbergling/meshcentral:1.3.2
 ```
 
-The **Mirror MeshCentral image** workflow copies that release from `ghcr.io/ylianst/meshcentral` into the repository owner's GHCR namespace. Pin a reviewed MeshCentral release and mirror it before deploying.
+The image is mirrored from `ghcr.io/ylianst/meshcentral` by the **Mirror MeshCentral image** workflow. Release `1.3.2` is published and anonymously pullable:
+
+- `ghcr.io/rogerbergling/meshcentral:1.3.2`
+- Digest: `sha256:a2eb6d93a415dac0d1e69f1d6f20dd4ace46b99de75d584559ed9cf223d51113`
+
+Run the workflow again with a new reviewed version when upgrading.
 
 ## Repository layout
 
