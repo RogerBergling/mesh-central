@@ -8,7 +8,7 @@
 # - If HAProxy runs in a container, replace 127.0.0.1 with a reachable service address.
 
 # In the existing TCP frontend that receives public TLS on :443:
-#   acl meshcentral_agent_sni req.ssl_sni -i c2.bergling.net
+#   acl meshcentral_agent_sni req.ssl_sni -i mesh-central.bergling.net
 #   use_backend meshcentral_agents if meshcentral_agent_sni
 
 backend meshcentral_agents
@@ -18,7 +18,7 @@ backend meshcentral_agents
 
 # Optional HTTP-01 challenge fragment for MeshCentral's Let's Encrypt handling.
 # Merge these two ACLs and the use_backend rule into the existing HTTP :80 frontend:
-#   acl meshcentral_host hdr(host) -i c2.bergling.net
+#   acl meshcentral_host hdr(host) -i mesh-central.bergling.net
 #   acl meshcentral_acme path_beg /.well-known/acme-challenge/
 #   use_backend meshcentral_acme if meshcentral_host meshcentral_acme
 

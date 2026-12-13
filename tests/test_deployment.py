@@ -13,8 +13,8 @@ CONFIGURE = ROOT / "scripts" / "configure.py"
 
 
 VALID_ENV = """\
-MESHCENTRAL_IMAGE=ghcr.io/rogerbergling/meshcentral:1.3.2
-MESHCENTRAL_HOSTNAME=c2.bergling.net
+MESHCENTRAL_IMAGE=ghcr.io/rogerbergling/mesh-central:1.3.2
+MESHCENTRAL_HOSTNAME=mesh-central.bergling.net
 LETSENCRYPT_EMAIL=support@bergling.net
 LETSENCRYPT_PRODUCTION=false
 MESHCENTRAL_NEW_ACCOUNTS=true
@@ -88,21 +88,23 @@ class ConfigurationTests(unittest.TestCase):
         self.assertIn("AGENT_BIND=127.0.0.1", example)
         self.assertIn("ADMIN_BIND=127.0.0.1", example)
         self.assertIn("HTTP_BIND=127.0.0.1", example)
-        self.assertIn("MESHCENTRAL_IMAGE=ghcr.io/rogerbergling/meshcentral:1.3.2", example)
+        self.assertIn("MESHCENTRAL_IMAGE=ghcr.io/rogerbergling/mesh-central:1.3.2", example)
         compose = (ROOT / "compose.yaml").read_text(encoding="utf-8")
         self.assertIn("${ADMIN_BIND:-127.0.0.1}", compose)
-        self.assertIn("${MESHCENTRAL_IMAGE:-ghcr.io/rogerbergling/meshcentral:1.3.2}", compose)
+        self.assertIn("${MESHCENTRAL_IMAGE:-ghcr.io/rogerbergling/mesh-central:1.3.2}", compose)
         self.assertIn("DYNAMIC_CONFIG: \"false\"", compose)
 
-    def test_mirror_workflow_is_manual(self) -> None:
-        workflow = (ROOT / ".github" / "workflows" / "mirror-meshcentral.yml").read_text(encoding="utf-8")
+    def test_mirror_workflow_is_manual_and_targets_repository_name(self) -> None:
+        workflow = (ROOT / ".github" / "workflows" / "mirror-mesh-central.yml").read_text(encoding="utf-8")
         self.assertIn("workflow_dispatch:", workflow)
         self.assertNotIn("\n  push:", workflow)
         self.assertIn("packages: write", workflow)
+        self.assertIn('ghcr.io/${owner}/${image}', workflow)
+        self.assertIn('REPOSITORY: ${{ github.repository }}', workflow)
 
     def test_proxy_reference_has_agent_route_but_no_public_admin_route(self) -> None:
         fragment = (ROOT / "deploy" / "haproxy" / "meshcentral.cfg.example").read_text(encoding="utf-8")
-        self.assertIn("req.ssl_sni -i c2.bergling.net", fragment)
+        self.assertIn("req.ssl_sni -i mesh-central.bergling.net", fragment)
         self.assertIn("server meshcentral 127.0.0.1:9443 check", fragment)
         self.assertIn("127.0.0.1:8080", fragment)
         self.assertNotIn("server meshcentral 127.0.0.1:8443", fragment)
@@ -112,7 +114,14 @@ class ConfigurationTests(unittest.TestCase):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn("How HTTPS on port 443 works", readme)
         self.assertIn("MeshCentral", readme)
-        self.assertNotIn("C2 portal", readme)
+        self.assertIn("mesh-central.bergling.net", readme)
+
+    def test_no_stale_c2_project_identifiers(self) -> None:
+        stale = ("c2.bergling.net", "ghcr.io/rogerbergling/meshcentral", "meshcentral-support")
+        for path in (ROOT / "README.md", ROOT / ".env.example", ROOT / "compose.yaml"):
+            text = path.read_text(encoding="utf-8")
+            for marker in stale:
+                self.assertNotIn(marker, text, f"{marker} remains in {path.name}")
 
 
 if __name__ == "__main__":

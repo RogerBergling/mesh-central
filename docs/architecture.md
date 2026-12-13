@@ -10,9 +10,9 @@ MeshCentral is configured with separate listeners:
 
 | Purpose | Container port | Safe default host publication | Advertised address |
 | --- | --- | --- | --- |
-| Agent-only | `9443` | `127.0.0.1:9443` | `c2.bergling.net:443` |
-| Administration | `8443` | `127.0.0.1:8443` | `c2.bergling.net:8443` or an explicitly configured private alias |
-| HTTP certificate challenge | `8080` | `127.0.0.1:8080` | `c2.bergling.net:80` |
+| Agent-only | `9443` | `127.0.0.1:9443` | `mesh-central.bergling.net:443` |
+| Administration | `8443` | `127.0.0.1:8443` | `mesh-central.bergling.net:8443` or an explicitly configured private alias |
+| HTTP certificate challenge | `8080` | `127.0.0.1:8080` | `mesh-central.bergling.net:80` |
 
 The agent-only listener does not serve the normal administrator login page. The main listener accepts browser and agent traffic, so its host publication and firewall policy must remain private. The advertised ports tell newly installed agents and browsers which external addresses to use; they are separate from the loopback backend ports.
 
@@ -21,7 +21,7 @@ The agent-only listener does not serve the normal administrator login page. The 
 The intended public flow is:
 
 ```text
-Linux agent → c2.bergling.net:443 → existing TLS routing → 127.0.0.1:9443
+Linux agent → mesh-central.bergling.net:443 → existing TLS routing → 127.0.0.1:9443
 ```
 
 The exact `sslh`/HAProxy configuration has not been supplied. This repository therefore does not modify it or claim that public agent routing is complete. The expected integration is TCP/TLS passthrough to MeshCentral's agent-only listener, not routing to the admin listener.
@@ -34,4 +34,4 @@ Named volumes retain MeshCentral configuration/certificates, user files, backups
 
 ## GHCR mirror
 
-Compose references `ghcr.io/rogerbergling/meshcentral:1.3.2`. The **Mirror MeshCentral image** workflow copies that release from `ghcr.io/ylianst/meshcentral` to the repository owner's GHCR namespace. The image is published and anonymously pullable, with digest `sha256:a2eb6d93a415dac0d1e69f1d6f20dd4ace46b99de75d584559ed9cf223d51113`. No registry password is stored in this repository; the workflow uses its scoped `GITHUB_TOKEN`.
+Compose references `ghcr.io/rogerbergling/mesh-central:1.3.2`. The **Mirror MeshCentral image to GHCR** workflow copies that release from `ghcr.io/ylianst/meshcentral` to the repository owner's GHCR namespace, using the current repository name as the package name. The image is published and anonymously pullable, with digest `sha256:a2eb6d93a415dac0d1e69f1d6f20dd4ace46b99de75d584559ed9cf223d51113`. No registry password is stored in this repository; the workflow uses its scoped `GITHUB_TOKEN`.

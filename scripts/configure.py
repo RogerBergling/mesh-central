@@ -106,8 +106,8 @@ def build_config(values: dict[str, str]) -> dict:
         },
         "domains": {
             "": {
-                "title": "Remote Support",
-                "title2": "MeshCentral",
+                "title": "Mesh Central Remote Support",
+                "title2": "Self-hosted MeshCentral",
                 "newAccounts": boolean(values, "MESHCENTRAL_NEW_ACCOUNTS"),
                 "passwordRequirements": {
                     "min": 14,
@@ -120,7 +120,7 @@ def build_config(values: dict[str, str]) -> dict:
                     "banCommonPasswords": True,
                 },
                 "notificationMessages": {
-                    "title": "Remote Support",
+                    "title": "Mesh Central Remote Support",
                     "desktop": "{0} started a remote support desktop session.",
                     "terminal": "{0} started a remote support terminal session.",
                     "files": "{0} started a remote support file session.",

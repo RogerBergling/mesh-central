@@ -8,8 +8,8 @@ Prerequisites:
 
 - Docker Engine with Compose v2
 - Python 3.10+
-- A DNS record for `c2.bergling.net`
-- A planned TCP/TLS route from public `c2.bergling.net:443` to the agent-only backend
+- A DNS record for `mesh-central.bergling.net`
+- A planned TCP/TLS route from public `mesh-central.bergling.net:443` to the agent-only backend
 - A private administration access plan
 
 Do not map the administration backend to a public interface. Do not start a second public listener on port 443 without reconciling it with the existing gateway.
@@ -44,13 +44,13 @@ The intended backend mapping is:
 
 | Public/private route | Backend | Notes |
 | --- | --- | --- |
-| `c2.bergling.net:443` | `127.0.0.1:9443` | Agent-only TLS listener; TCP/TLS passthrough |
-| `c2.bergling.net:80` challenge path | `127.0.0.1:8080` | Only if using MeshCentral's HTTP challenge handling |
+| `mesh-central.bergling.net:443` | `127.0.0.1:9443` | Agent-only TLS listener; TCP/TLS passthrough |
+| `mesh-central.bergling.net:80` challenge path | `127.0.0.1:8080` | Only if using MeshCentral's HTTP challenge handling |
 | Private admin address | `127.0.0.1:8443` or restricted LAN binding | Never expose publicly |
 
 The exact HAProxy/sslh changes require your current configuration. Preserve existing SSH and HTTPS routes. Do not guess where in the chain SNI inspection or TLS termination occurs. See [single-public-ip.md](single-public-ip.md) and `deploy/haproxy/meshcentral.cfg.example` for reference fragments, not a replacement proxy configuration.
 
-For direct LAN administration without a reverse proxy, set `ADMIN_BIND` to the server's specific LAN address and use `https://c2.bergling.net:8443` with split-horizon DNS resolving that name to the LAN address. Restrict the port with a firewall to support-staff networks.
+For direct LAN administration without a reverse proxy, set `ADMIN_BIND` to the server's specific LAN address and use `https://mesh-central.bergling.net:8443` with split-horizon DNS resolving that name to the LAN address. Restrict the port with a firewall to support-staff networks.
 
 Using `web.bergling.internal` requires a separate internal DNS/certificate/proxy configuration. It is not silently substituted for the configured public certificate name.
 

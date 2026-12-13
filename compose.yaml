@@ -13,7 +13,7 @@
 #
 # Public internet exposure:
 #   Expose ONLY 443/TCP through the existing SNI-aware HAProxy/sslh layer and
-#   route c2.bergling.net to the agent backend on 127.0.0.1:9443 using TCP/TLS
+#   route mesh-central.bergling.net to the agent backend on 127.0.0.1:9443 using TCP/TLS
 #   passthrough. Optionally expose 80/TCP only for ACME HTTP-01 challenges.
 #
 #   Never port-forward the admin backend (8443), internal agent backend (9443),
@@ -22,13 +22,13 @@
 # The admin interface is private. Use a LAN/VPN address or an SSH tunnel.
 # Relevant documentation: docs/deployment.md and docs/single-public-ip.md.
 
-name: ${COMPOSE_PROJECT_NAME:-meshcentral-support}
+name: ${COMPOSE_PROJECT_NAME:-mesh-central-support}
 
 services:
   meshcentral:
     # Mirror the reviewed upstream release before deployment. Use an immutable
     # digest in production if required by your change-control policy.
-    image: ${MESHCENTRAL_IMAGE:-ghcr.io/rogerbergling/meshcentral:1.3.2}
+    image: ${MESHCENTRAL_IMAGE:-ghcr.io/rogerbergling/mesh-central:1.3.2}
     restart: unless-stopped
 
     # Allow MeshCentral to flush its database and write its final logs.
