@@ -59,18 +59,91 @@ The administrator signs in to MeshCentral through the private listener. MeshCent
 | MeshCentral admin UI | `8443` | `127.0.0.1:8443` | Private `mesh-central.bergling.net:8443` |
 | HTTP certificate challenge | `8080` | `127.0.0.1:8080` | `mesh-central.bergling.net:80` |
 
+## Host versus container
+
+The Python scripts run on the **Docker host**, not inside the MeshCentral container. The official container only contains MeshCentral and receives the generated configuration through a read-only bind mount.
+
+```text
+/opt/mesh-central/                     Docker host
+├── .env                               host-only settings and secrets
+├── compose.yaml                       host-side service definition
+├── scripts/configure.py               host-side config generator
+├── scripts/validate_deployment.py     host-side preflight checks
+└── deploy/meshcentral/config.json     generated file mounted into container
+
+/opt/meshcentral/                      MeshCentral container
+├── meshcentral-data/config.json       read-only mount from the host
+└── meshcentral-data/, files/, backups/...  Docker volumes
+```
+
+The container does not run `configure.py`, does not need Python, and does not receive `.env`. If you deploy through Portainer, a remote Docker host, or CI/CD, the generated `config.json` must exist on that Docker host before Compose starts.
+
 ## Quick start
 
-Prerequisites: Docker with Compose v2 and Python 3.10+.
+Prerequisites on the Docker host: Docker with Compose v2 and Python 3.10+.
 
 ```sh
 cp .env.example .env
-# Set a real Let's Encrypt email and a random backup password of at least 32 characters.
+chmod 600 .env
+# Edit .env: set a real Let's Encrypt email and a random backup password
+# of at least 32 characters. Keep LETSENCRYPT_PRODUCTION=false for testing.
 python3 scripts/configure.py
 python3 scripts/validate_deployment.py
 docker compose --env-file .env config
 docker compose --env-file .env up -d
+docker compose --env-file .env logs -f meshcentral
 ```
+
+Do **not** run `docker compose up` before generating `config.json`. Docker creates a missing bind-mount source as a directory, which breaks MeshCentral startup. Use `make up` to run configuration first.
+
+After changing values used by `configure.py` in `.env`, regenerate the configuration and recreate the container:
+
+```sh
+python3 scripts/configure.py
+docker compose --env-file .env up -d --force-recreate
+```
+
+## Configuration startup troubleshooting
+
+### `config.json` is a directory
+
+If the logs show:
+
+```text
+cp: can't create '/opt/meshcentral/meshcentral-data/config.json/config.json.template': Read-only file system
+ERROR: Unable to parse /opt/meshcentral/meshcentral-data/config.json.
+```
+
+Docker started before the host configuration file existed and created:
+
+```text
+deploy/meshcentral/config.json/
+```
+
+Stop the restart loop and replace the directory with the generated file. This does **not** delete MeshCentral volumes:
+
+```sh
+cd /opt/mesh-central
+docker compose down
+
+test -d deploy/meshcentral/config.json && rm -rf deploy/meshcentral/config.json
+
+test -f .env || cp .env.example .env
+# Edit .env before continuing.
+
+python3 scripts/configure.py
+python3 scripts/validate_deployment.py
+file deploy/meshcentral/config.json
+```
+
+The last command must report JSON data, not a directory. Then start normally:
+
+```sh
+docker compose up -d
+docker compose logs -f meshcentral
+```
+
+Do not use `docker compose down -v`; the `-v` option deletes persistent MeshCentral data volumes.
 
 Read these before starting the container on the live gateway:
 
