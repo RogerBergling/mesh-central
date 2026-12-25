@@ -4,7 +4,7 @@ Deployment configuration for a self-hosted [MeshCentral](https://github.com/Ylia
 
 ## What is included
 
-- Docker Compose using `ghcr.io/rogerbergling/mesh-central:1.3.2`
+- Docker Compose using `ghcr.io/rogerbergling/mesh-central:1.3.3`
 - Separate agent-only and administration listeners
 - Safe loopback-only host bindings by default
 - `.env.example` and a validated MeshCentral configuration generator
@@ -190,13 +190,13 @@ make down         # Stop without deleting volumes
 Compose expects:
 
 ```text
-ghcr.io/rogerbergling/mesh-central:1.3.2
+ghcr.io/rogerbergling/mesh-central:1.3.3
 ```
 
-The image is mirrored from `ghcr.io/ylianst/meshcentral` by the **Mirror MeshCentral image to GHCR** workflow. Release `1.3.2` is published and anonymously pullable:
+The image is mirrored from `ghcr.io/ylianst/meshcentral` by the **Mirror MeshCentral image to GHCR** workflow. Release `1.3.3` is published and anonymously pullable:
 
-- `ghcr.io/rogerbergling/mesh-central:1.3.2`
-- Digest: `sha256:a2eb6d93a415dac0d1e69f1d6f20dd4ace46b99de75d584559ed9cf223d51113`
+- `ghcr.io/rogerbergling/mesh-central:1.3.3`
+- Digest: `sha256:9670e8b4efe591c22e34f6e232ae29461dd0215238cc362717428031b6763c0a`
 
 Run the workflow again with a new reviewed version when upgrading.
 

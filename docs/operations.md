@@ -44,6 +44,6 @@ Do not point test agents at a restored production server unintentionally.
 
 ## GHCR mirror
 
-Compose expects `ghcr.io/rogerbergling/mesh-central:1.3.2`. The official multi-architecture image is mirrored and anonymously pullable from that namespace, with digest `sha256:a2eb6d93a415dac0d1e69f1d6f20dd4ace46b99de75d584559ed9cf223d51113`.
+Compose expects `ghcr.io/rogerbergling/mesh-central:1.3.3`. The official multi-architecture image is mirrored and anonymously pullable from that namespace, with digest `sha256:9670e8b4efe591c22e34f6e232ae29461dd0215238cc362717428031b6763c0a`.
 
 To update, run the manually triggered **Mirror MeshCentral image to GHCR** workflow with the new release version, verify the digest, update `MESHCENTRAL_IMAGE`, and redeploy. The workflow uses its `GITHUB_TOKEN` with `packages: write`; no registry password is stored in this repository.

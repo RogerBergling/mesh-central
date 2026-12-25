@@ -34,4 +34,4 @@ Named volumes retain MeshCentral configuration/certificates, user files, backups
 
 ## GHCR mirror
 
-Compose references `ghcr.io/rogerbergling/mesh-central:1.3.2`. The **Mirror MeshCentral image to GHCR** workflow copies that release from `ghcr.io/ylianst/meshcentral` to the repository owner's GHCR namespace, using the current repository name as the package name. The image is published and anonymously pullable, with digest `sha256:a2eb6d93a415dac0d1e69f1d6f20dd4ace46b99de75d584559ed9cf223d51113`. No registry password is stored in this repository; the workflow uses its scoped `GITHUB_TOKEN`.
+Compose references `ghcr.io/rogerbergling/mesh-central:1.3.3`. The **Mirror MeshCentral image to GHCR** workflow copies that release from `ghcr.io/ylianst/meshcentral` to the repository owner's GHCR namespace, using the current repository name as the package name. The image is published and anonymously pullable, with digest `sha256:9670e8b4efe591c22e34f6e232ae29461dd0215238cc362717428031b6763c0a`. No registry password is stored in this repository; the workflow uses its scoped `GITHUB_TOKEN`.

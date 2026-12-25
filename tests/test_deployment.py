@@ -13,7 +13,7 @@ CONFIGURE = ROOT / "scripts" / "configure.py"
 
 
 VALID_ENV = """\
-MESHCENTRAL_IMAGE=ghcr.io/rogerbergling/mesh-central:1.3.2
+MESHCENTRAL_IMAGE=ghcr.io/rogerbergling/mesh-central:1.3.3
 MESHCENTRAL_HOSTNAME=mesh-central.bergling.net
 MESHCENTRAL_ALLOWED_ORIGINS=mesh-central.bergling.net,web.bergling.internal,localhost,127.0.0.1
 LETSENCRYPT_EMAIL=support@bergling.net
@@ -103,11 +103,11 @@ class ConfigurationTests(unittest.TestCase):
         self.assertIn("AGENT_BIND=127.0.0.1", example)
         self.assertIn("ADMIN_BIND=127.0.0.1", example)
         self.assertIn("HTTP_BIND=127.0.0.1", example)
-        self.assertIn("MESHCENTRAL_IMAGE=ghcr.io/rogerbergling/mesh-central:1.3.2", example)
+        self.assertIn("MESHCENTRAL_IMAGE=ghcr.io/rogerbergling/mesh-central:1.3.3", example)
         self.assertIn("web.bergling.internal", example)
         compose = (ROOT / "compose.yaml").read_text(encoding="utf-8")
         self.assertIn("${ADMIN_BIND:-127.0.0.1}", compose)
-        self.assertIn("${MESHCENTRAL_IMAGE:-ghcr.io/rogerbergling/mesh-central:1.3.2}", compose)
+        self.assertIn("${MESHCENTRAL_IMAGE:-ghcr.io/rogerbergling/mesh-central:1.3.3}", compose)
         self.assertIn("DYNAMIC_CONFIG: \"false\"", compose)
 
     def test_mirror_workflow_is_manual_and_targets_repository_name(self) -> None:

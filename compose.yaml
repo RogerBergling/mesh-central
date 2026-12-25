@@ -28,7 +28,7 @@ services:
   meshcentral:
     # Mirror the reviewed upstream release before deployment. Use an immutable
     # digest in production if required by your change-control policy.
-    image: ${MESHCENTRAL_IMAGE:-ghcr.io/rogerbergling/mesh-central:1.3.2}
+    image: ${MESHCENTRAL_IMAGE:-ghcr.io/rogerbergling/mesh-central:1.3.3}
     restart: unless-stopped
 
     # Allow MeshCentral to flush its database and write its final logs.
